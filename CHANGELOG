@@ -1,3 +1,6 @@
+v3.86.0 2026-12-01 Dinuka
+ - Replacing the integration badges `roles` endpoint with `user_info` (CTT-1148)
+
 v3.85.0 2026-09-14 sturocy
  - Fixing issues as per https://access-ci.atlassian.net/browse/CTT-713?focusedCommentId=182314
  - Resource_GSearch: sort is now a comma-separated list of field[:asc|desc] and facets a comma-separated list of fields (terms facets); both are converted to Globus Search JSON
