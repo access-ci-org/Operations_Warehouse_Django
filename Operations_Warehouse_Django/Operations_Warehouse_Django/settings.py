@@ -208,6 +208,7 @@ if SETTINGS_MODE == 'SERVER':
     LOGIN_URL = '/accounts/cilogon/login/'
     LOGIN_REDIRECT_URL = '/'
     SOCIALACCOUNT_QUERY_EMAIL = True
+    SOCIALACCOUNT_LOGIN_ON_GET = True
 
     INSTALLED_APPS += (
         'corsheaders',
@@ -257,6 +258,7 @@ if SETTINGS_MODE == 'SERVER':
         'django.middleware.common.CommonMiddleware',
         'django.middleware.csrf.CsrfViewMiddleware',
         'django.contrib.auth.middleware.AuthenticationMiddleware',
+        'access_ci_django_sso_middleware.middleware.ACCESSCISSOMiddleware',
         'django.contrib.messages.middleware.MessageMiddleware',
         'django.middleware.clickjacking.XFrameOptionsMiddleware',
         'allauth.account.middleware.AccountMiddleware',
@@ -423,3 +425,8 @@ if SETTINGS_MODE == 'SERVER':
             'cilogon_tokenauth': {'handlers': ['file'], 'level': 'DEBUG'},
         }
     }
+
+GLOBUS_CLIENT_ID = CONF.get('GLOBUS_CLIENT_ID', None)
+GLOBUS_CLIENT_SECRET = CONF.get('GLOBUS_CLIENT_SECRET', None)
+GLOBUS_SEARCH_INDEX_ID = CONF.get(
+    'GLOBUS_SEARCH_INDEX_ID', "3cc4aeec-55a5-4cd6-96d1-8531aef88e83")
