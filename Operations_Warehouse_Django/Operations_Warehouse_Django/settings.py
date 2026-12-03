@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'glue2',
     'integration_badges',
     'news',
+    'publish',
     'resource_v4',
     'warehouse_state',
     'warehouse_tools',
@@ -71,6 +72,10 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# No limit on request body size read into memory (Django default is 2.5 MB).
+# None disables the check; publish.views enforces its own cap on JSON uploads.
+DATA_UPLOAD_MAX_MEMORY_SIZE = None
 
 TEMPLATES = [
     {
