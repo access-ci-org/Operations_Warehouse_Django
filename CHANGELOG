@@ -1,3 +1,6 @@
+v3.8?.next 2026-11-04 JP
+ - CTT-1203 Fix integration_views permissions
+
 v3.85.0 2026-09-14 sturocy
  - Fixing issues as per https://access-ci.atlassian.net/browse/CTT-713?focusedCommentId=182314
  - Resource_GSearch: sort is now a comma-separated list of field[:asc|desc] and facets a comma-separated list of fields (terms facets); both are converted to Globus Search JSON
