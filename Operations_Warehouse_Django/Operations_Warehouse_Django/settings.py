@@ -365,10 +365,19 @@ if SETTINGS_MODE == 'SERVER':
     TOKENAUTH_INTROSPECTION_CACHE_EXPIRATION = CONF.get(
         'TOKENAUTH_INTROSPECTION_CACHE_EXPIRATION', None
     )
+
+
     # to let us disable authentication for api routes for debugging
     DISABLE_PERMISSIONS_FOR_DEBUGGING = CONF.get(
         'DISABLE_PERMISSIONS_FOR_DEBUGGING', False
     )
+
+    if DISABLE_PERMISSIONS_FOR_DEBUGGING == True or DISABLE_PERMISSIONS_FOR_DEBUGGING == "True":
+        DISABLE_PERMISSIONS_FOR_DEBUGGING = True
+    else:
+        DISABLE_PERMISSIONS_FOR_DEBUGGING = False
+
+
     #
     #            'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly'
     REST_FRAMEWORK = {
