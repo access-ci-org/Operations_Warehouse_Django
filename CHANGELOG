@@ -1,5 +1,5 @@
-v3.8?.next 2026-11-04 JP
- - CTT-1203 Fix integration_views permissions
+v3.85.1 2026-12-01 EBB
+ - Add staff (at resource_group) permission/role to implementer and coordinator groups when they are created/updated, so that their members automatically get the staff role
 
 v3.85.0 2026-09-14 sturocy
  - Fixing issues as per https://access-ci.atlassian.net/browse/CTT-713?focusedCommentId=182314
