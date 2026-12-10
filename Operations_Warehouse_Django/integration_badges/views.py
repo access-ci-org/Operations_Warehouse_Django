@@ -4,6 +4,7 @@ from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework import permissions, status
 from rest_framework.generics import GenericAPIView
+from rest_framework.views import APIView
 from django.db import transaction
 from django.utils import timezone
 from django.http import HttpResponse
@@ -374,7 +375,6 @@ class Roadmap_Review_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Roadmap_Review_Serializer
 
@@ -402,7 +402,6 @@ class Badge_Review_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Badge_Review_Serializer
 
@@ -457,7 +456,6 @@ class Badge_Verification_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Resource_Badge_Verification_Serializer
 
@@ -550,7 +548,6 @@ class Resources_Eligible_List_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderInfrastructure_Summary_Serializer
 
@@ -597,7 +594,6 @@ class Organizations_Eligible_List_v1(GenericAPIView):
     Based only on CiDeR since they may not have enrolled in a roadmap yet
     '''
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderOrganizations_Serializer
 
@@ -621,7 +617,6 @@ class Resource_Full_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Full_Serializer
@@ -693,11 +688,6 @@ class Resource_Contacts_v1(GenericAPIView):
     ACCESS Active Resource Contacts
     '''
     permission_classes = (IsAccessStaff,)
-    #    permission_classes = (IsAuthenticatedOrReadOnly,)
-    # permission_classes = (IsAuthenticated,)
-    # authentication classes override the defaults, so we need to list them all
-    # authentication_classes = (BasicAuthentication, CITokenAuthentication, SessionAuthentication,)
-    # renderer_classes = (TemplateHTMLRenderer, JSONRenderer)
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderInfrastructure_ACCESSContacts_Serializer
 
@@ -837,7 +827,7 @@ class Resource_Contacts_v1(GenericAPIView):
         return MyAPIResponse({'results': serializer.data})
 
 
-class Resource_Contact_Types_v1(GenericAPIView):
+class Resource_Contact_Types_v1(APIView):
     '''
     ACCESS Active Resource Contact Types
     '''
@@ -1272,7 +1262,6 @@ class Resource_Roadmap_Badge_Log_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1406,7 +1395,6 @@ class Resource_Roadmap_Badges_Status_Summary_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1625,7 +1613,6 @@ class Resource_Roadmap_Badges_Status_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1789,7 +1776,6 @@ class Resource_Roadmap_Badge_Tasks_Status_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1899,13 +1885,12 @@ class Resource_Roadmap_Badge_Tasks_Status_v1(GenericAPIView):
         return MyAPIResponse({"results": result.values()})
 
 
-class DatabaseFile_v1(GenericAPIView):
+class DatabaseFile_v1(APIView):
     """
     Retrieve tasks of a specific badge.
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = DatabaseFile_Serializer
 
