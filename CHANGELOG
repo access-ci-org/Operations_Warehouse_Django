@@ -1,3 +1,8 @@
+v3.next 2026-12-10 JP
+ - CTT-1203 Symptom: Dashboard fails to display images because the file/ read-only API trigers an auth flow
+ - CTT-1203 Various ReadOnly integration_views triggering auth flow because they were overriding authentication_classes
+ - Use APIView instead of GenericAPIView when we don't have a Serializer
+
 v3.85.1 2026-12-01 EBB
  - Add staff (at resource_group) permission/role to implementer and coordinator groups when they are created/updated, so that their members automatically get the staff role
 
