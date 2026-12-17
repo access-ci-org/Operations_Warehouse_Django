@@ -1,3 +1,6 @@
+v3.86.0 2026-12-17 Dinuka
+ - Enabling `Science Gateways` on the integration badges resource endpoint (CTT-1217)
+
 v3.85.2 2026-11-24 Dinuka
  - Fixing the `resource_integration_status` to validate the roadmap enrollments (CTT-1151)
 
@@ -9,7 +12,6 @@ v3.85.0 2026-09-14 sturocy
  - Resource_GSearch: sort is now a comma-separated list of field[:asc|desc] and facets a comma-separated list of fields (terms facets); both are converted to Globus Search JSON
  - Resource_GSearch: removed the filters query parameter (full Globus JSON still accepted in a POST body)
  - Add Resource_GSearch tests
->>>>>>> main
 
 v3.84.1 2026-11-05 EBB
  - Add configuration for ACCESS-CI SSO
