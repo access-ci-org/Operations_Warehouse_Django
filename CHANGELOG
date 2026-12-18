@@ -1,3 +1,6 @@
+v3.86.0 2026-12-08 Dinuka
+ - Adding the `user_info` endpoint (CTT-1148)
+
 v3.85.2 2026-11-24 Dinuka
  - Fixing the `resource_integration_status` to validate the roadmap enrollments (CTT-1151)
 

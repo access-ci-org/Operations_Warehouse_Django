@@ -13,13 +13,13 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.conf import settings as django_settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from access_django_user_admin import views
-from .views import Debug_Dump
+from .views import Debug_Dump, User_Info_v1
+
 
 urlpatterns = [
     path('', RedirectView.as_view(url='/docs/') ),
@@ -42,4 +42,6 @@ urlpatterns = [
     path('wh2/api/schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('wh2/api/schema/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
     path('access_django_user_admin/', include('access_django_user_admin.urls')),
+
+    path(r'user_info/v1/', User_Info_v1.as_view(), name='user-info-v1'),
 ]
