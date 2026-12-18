@@ -40,6 +40,8 @@ badging_types = (
     "Storage",
     "Network",
     "Data",
+    "Science Gateway",
+    # "Online Service",
 )  # Expand as more roadmaps with badges are rolled out
 badging_statuses = (
     "coming soon",
