@@ -14,7 +14,7 @@ import sys
 # API View imports
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.renderers import JSONRenderer
 
 # serializers and API stuff
@@ -46,6 +46,7 @@ logger = logging.getLogger(f'access-ci.{__name__}')
 
 @method_decorator(cache_page(60 * 5), name='get')
 class RoadmapResourceBadgesView(TemplateView):
+    permission_classes = (IsAuthenticatedOrReadOnly,)
     """Resource badge status view"""
     template_name = 'integration_views/resource_pivot.html'
     DEFAULT_ROADMAP = 67
@@ -672,7 +673,7 @@ class RoadmapResourceBadgesView(TemplateView):
 
 class RoadmapResourceBadgesAPI(GenericAPIView):
     """JSON API endpoint for resource badge status"""
-    permission_classes = [AllowAny]
+    permission_classes = (IsAuthenticatedOrReadOnly,)
     renderer_classes = [JSONRenderer]
 
     @extend_schema(

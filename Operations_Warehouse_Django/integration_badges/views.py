@@ -4,14 +4,16 @@ from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework import permissions, status
 from rest_framework.generics import GenericAPIView
+from rest_framework.views import APIView
 from django.db import transaction
 from django.utils import timezone
 from django.http import HttpResponse
 from django.conf import settings
+from django.http import HttpResponse
 from django.db.models import Q
 from django.db.models import Subquery, OuterRef, Exists, Max, Count, F
-from django.contrib.auth.models import Permission
-from itertools import chain
+
+DISABLE_PERMISSIONS_FOR_DEBUGGING = settings.DISABLE_PERMISSIONS_FOR_DEBUGGING
 
 import base64
 from urllib.parse import urlparse
@@ -19,6 +21,8 @@ from urllib.parse import urlparse
 from integration_badges.models import *
 from integration_badges.serializers import *
 from cider.serializers import *
+
+from Operations_Warehouse_Django.views import get_roles_json_array
 
 from warehouse_tools.exceptions import MyAPIException
 from warehouse_tools.responses import MyAPIResponse
@@ -51,16 +55,6 @@ badging_filter = (
     & Q(latest_status__in=badging_statuses)
     & Q(project_affiliation__icontains="ACCESS")
 )
-
-if hasattr(settings, "DISABLE_PERMISSIONS_FOR_DEBUGGING"):
-    if settings.DISABLE_PERMISSIONS_FOR_DEBUGGING == "True":
-        DISABLE_PERMISSIONS_FOR_DEBUGGING = True
-    else:
-        DISABLE_PERMISSIONS_FOR_DEBUGGING = False
-    # DISABLE_PERMISSIONS_FOR_DEBUGGING = settings.DISABLE_PERMISSIONS_FOR_DEBUGGING
-else:
-    DISABLE_PERMISSIONS_FOR_DEBUGGING = False
-
 
 def get_group_id(info_resourceid):
     try:
@@ -376,7 +370,6 @@ class Roadmap_Review_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Roadmap_Review_Serializer
 
@@ -404,7 +397,6 @@ class Badge_Review_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Badge_Review_Serializer
 
@@ -459,7 +451,6 @@ class Badge_Verification_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer, TemplateHTMLRenderer)
     serializer_class = Resource_Badge_Verification_Serializer
 
@@ -552,7 +543,6 @@ class Resources_Eligible_List_v1(GenericAPIView):
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderInfrastructure_Summary_Serializer
 
@@ -599,7 +589,6 @@ class Organizations_Eligible_List_v1(GenericAPIView):
     Based only on CiDeR since they may not have enrolled in a roadmap yet
     '''
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderOrganizations_Serializer
 
@@ -623,7 +612,6 @@ class Resource_Full_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Full_Serializer
@@ -695,11 +683,6 @@ class Resource_Contacts_v1(GenericAPIView):
     ACCESS Active Resource Contacts
     '''
     permission_classes = (IsAccessStaff,)
-    #    permission_classes = (IsAuthenticatedOrReadOnly,)
-    # permission_classes = (IsAuthenticated,)
-    # authentication classes override the defaults, so we need to list them all
-    # authentication_classes = (BasicAuthentication, CITokenAuthentication, SessionAuthentication,)
-    # renderer_classes = (TemplateHTMLRenderer, JSONRenderer)
     renderer_classes = (JSONRenderer,)
     serializer_class = CiderInfrastructure_ACCESSContacts_Serializer
 
@@ -839,7 +822,7 @@ class Resource_Contacts_v1(GenericAPIView):
         return MyAPIResponse({'results': serializer.data})
 
 
-class Resource_Contact_Types_v1(GenericAPIView):
+class Resource_Contact_Types_v1(APIView):
     '''
     ACCESS Active Resource Contact Types
     '''
@@ -1274,7 +1257,6 @@ class Resource_Roadmap_Badge_Log_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1408,7 +1390,6 @@ class Resource_Roadmap_Badges_Status_Summary_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1627,7 +1608,6 @@ class Resource_Roadmap_Badges_Status_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1791,7 +1771,6 @@ class Resource_Roadmap_Badge_Tasks_Status_v1(GenericAPIView):
     else:
         # permission_classes = [IsCoordinator | ReadOnly]
         permission_classes = (ReadOnly,)
-        authentication_classes = []
 
     renderer_classes = (JSONRenderer,)
     serializer_class = Resource_Roadmap_Serializer
@@ -1901,13 +1880,12 @@ class Resource_Roadmap_Badge_Tasks_Status_v1(GenericAPIView):
         return MyAPIResponse({"results": result.values()})
 
 
-class DatabaseFile_v1(GenericAPIView):
+class DatabaseFile_v1(APIView):
     """
     Retrieve tasks of a specific badge.
     """
 
     permission_classes = (ReadOnly,)
-    authentication_classes = []
     renderer_classes = (JSONRenderer,)
     serializer_class = DatabaseFile_Serializer
 
@@ -1988,72 +1966,4 @@ class User_Roles_v1(GenericAPIView):
     renderer_classes = (JSONRenderer,)
 
     def get(self, request, format=None, **kwargs):
-        user = request.user.id
-
-        userpermissions = Permission.objects.filter(user=user)
-        grouppermissions = Permission.objects.filter(group__user=user)
-
-        permissionlist = []
-        idlist = []
-
-        # allperms = userpermissions|grouppermissions
-        # for some reason we were getting a duplicate permission for coordinator of expanse.sdsc.access-ci.org-- permission 335 is arriving in the query set twice
-        # The really strange thing is that it appears only once in
-        # userpermissions, and not at all in grouppermissions, but twice
-        # in userpermissions|grouppermissions
-        # oddly this seems to be happening because of the |, but does not happen
-        # if we use chain from itertools.
-
-        allperms = list(chain(userpermissions, grouppermissions))
-        for perm in allperms:
-            permissionlist.append(perm.codename)
-            # idlist.append(perm.id)
-
-        # print(f"permissionlist is {permissionlist}")
-        # print(idlist)
-
-        # Reformat for presentation
-        permsdict = {}
-        results = []
-        for rawperm in permissionlist:
-            # We need to split the permission string by "_"
-            # If the permission is non-resource specific, there will not be a "_"
-            # so there will not be anything at parsedperm[2]
-            parsedperm = rawperm.partition("_")
-            if parsedperm[2]:
-                # This is a resource specific permission
-                if not parsedperm[0] in permsdict:
-                    groupid_dict = {"info_groupids": [parsedperm[2]], "permissions": [rawperm]}
-                    permsdict[parsedperm[0]] = groupid_dict
-                else:
-                    permsdict[parsedperm[0]]["info_groupids"].append(parsedperm[2])
-                    permsdict[parsedperm[0]]["permissions"].append(rawperm)
-            else:
-                # This is a non-resource specific permission
-                permsdict[parsedperm[0]] = rawperm
-        #convert permsdict into a list of permissions dicts by role
-        for role in permsdict.keys():
-            if isinstance(permsdict[role], dict):
-                if "info_groupids" in permsdict[role]:
-                    #results.append({"permission": role,  "info_groupids": permsdict[role]["info_groupids"]})
-                    #Also create a info_resourceids list
-                    resource_ids_list = []
-                    for info_groupid in permsdict[role]["info_groupids"]:
-                        try:
-                            cidergroup = CiderGroups.objects.filter(info_groupid=info_groupid).first()
-                        except Exception as e:
-                            print(f"No CiderGroup object found for group {info_groupid}")
-                        if cidergroup is None:
-                            print(f"info_groupid {info_groupid} has no cidergroup object")
-                        if cidergroup is not None and isinstance(cidergroup.info_resourceids, list):
-                            resource_ids_list.extend(cidergroup.info_resourceids)
-                        # print(f"{resource_ids_list}")
-                    results.append({"role": role,  "info_groupids": permsdict[role]["info_groupids"], "info_resourceids": resource_ids_list, "permissions": permsdict[role]["permissions"]})
-        
-            else:
-                # results.append({"role": role,"permissions": permsdict[role]})
-                # Not really worth putting the permission codename in for these
-                # but if we change our minds, use the commented out line above
-                results.append({"role": role})
-
-        return MyAPIResponse({"results": {"roles": results}})
+        return MyAPIResponse({"results": {"roles": get_roles_json_array(request)}})

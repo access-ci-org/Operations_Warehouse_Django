@@ -14,7 +14,7 @@ import sys
 # API View imports
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.renderers import JSONRenderer
 
 # Serializers
@@ -44,6 +44,7 @@ class GroupBadgeStatusView(TemplateView):
     template_name = 'integration_views/group_pivot.html'
 
     def call_integration_group_views(self, view_class, **kwargs):
+        permission_classes = (IsAuthenticatedOrReadOnly,)
         """ """
         request = self.request
         if kwargs:
@@ -357,7 +358,7 @@ class GroupBadgeStatusView(TemplateView):
 
 class GroupBadgeStatusAPI(GenericAPIView):
     """JSON API endpoint for group badge status"""
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticatedOrReadOnly]
     renderer_classes = [JSONRenderer]
     serializer_class = GroupPivotResponseSerializer
 
